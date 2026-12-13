@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Rumbo - Ruta navideña</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;700&display=swap">
+<style>
+:root { --l: clamp(30px, 6vw, 90px); }
+body { margin: 0; background: #fbfaf7; color: #222; font-family: 'Inter Tight', sans-serif; }
+h2 { font-size: clamp(28px, 4vw, 48px); margin: 0 0 20px; color: #b3121b; }
+h3 { margin-top: 32px; }
+header { display: flex; justify-content: space-between; align-items: center; margin: 8px var(--l); padding: 16px 24px; background: #c2c2c2; border-radius: 8px; }
+header b { font-size: 28px; }
+details { position: relative; }
+summary { cursor: pointer; background: #fff; border-radius: 8px; padding: 12px 18px; }
+nav { position: absolute; right: 0; top: 52px; width: 180px; background: #fff; border-radius: 8px; z-index: 9; }
+nav a { display: block; padding: 12px; color: #222; text-decoration: none; }
+
+.marquee { background: #222; color: #fff; overflow: hidden; white-space: nowrap; padding: 12px 0; }
+.marquee p { display: inline-block; margin: 0; animation: correr 25s linear infinite; }
+@keyframes correr { to { transform: translateX(-50%); } }
+
+.seccion { margin: 0 var(--l); padding: 56px 24px; }
+.negro { background: #000; color: #fff; text-align: center; }
+.rojo { background: #b3121b; color: #fff; border-radius: 16px; padding: 32px; }
+.rojo h2, .rojo a:not(.bt) { color: #fff; }
+.tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.tarjeta { background: #fff; color: #222; border-radius: 12px; padding: 24px; }
+.bt { display: inline-block; margin: 4px; padding: 14px 20px; border-radius: 8px; background: #14663a; color: #fff; font-weight: 700; text-decoration: none; }
+
+.lienzo { overflow-x: auto; }
+canvas { width: 100%; min-width: 640px; max-width: 1100px; }
+
+/* Ventana de inicio */
+#entrar { position: absolute; opacity: 0; }
+.inicio { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; cursor: pointer; }
+.inicio img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: center 60%; }
+.inicio span { position: relative; background: #fff; padding: 18px 48px; border-radius: 50px; font-size: 24px; font-weight: 700; }
+#entrar:checked ~ .inicio, #entrar:not(:checked) ~ .pagina { display: none; }
+
+/* DISEÑO PARA CELULAR (crece en pantallas grandes) */
+body { overflow-x: hidden; }
+html { scroll-behavior: smooth; scroll-padding-top: 52px; }
+.pagina { overflow: clip; }
+.menu { position: sticky; top: 0; z-index: 15; width: auto; display: flex; background: #fff; border-radius: 0; border-bottom: 3px solid #b3121b; }
+.menu a { flex: 1; text-align: center; padding: 14px 2px; font-size: 14px; font-weight: 700; }
+.menu a + a { border-left: 1px solid #ddd; }
+.seccion { position: relative; margin: 0; padding: 28px 16px; }
+.rojo { position: relative; padding: 28px 16px; }
+.tarjeta { position: relative; }
+.marquee { font-size: 13px; }
+
+/* video sin sangrías: de borde a borde */
+.escena { position: relative; margin: 0; padding: 0; background: #000; }
+.escena video { display: block; width: 100%; height: auto; object-fit: contain; }
+
+/* cadenas de luces: muchas unidas */
+.cadena { position: relative; z-index: 3; display: flex; align-items: center; height: 110px; margin: -16px 0; overflow: hidden; pointer-events: none; }
+.cadena img { flex: none; margin-left: -34px; image-rendering: pixelated; }
+
+/* adornos pegados en puntos fijos */
+.pegado { position: absolute; z-index: 4; pointer-events: none; image-rendering: pixelated; }
+.fuego { z-index: 2; mix-blend-mode: screen; }
+.santa { display: block; margin: 0 auto; width: 190px; }
+.arbol { position: fixed; right: 0; bottom: 0; width: 110px; z-index: 12; pointer-events: none; }
+@media (min-width: 700px) {
+  .seccion { padding: 40px 8%; }
+  .escena video { max-height: 100vh; }
+  .arbol { width: 170px; }
+}
+
+/* estilo kitsch: marcos dorados, brillo y todo torcido */
+.altar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; margin: 10px -6px; }
+.altar img { width: 46%; max-width: 260px; margin: -4px; border: 9px ridge #ffd700; border-radius: 18px; transform: rotate(-6deg);
+  box-shadow: 0 0 0 4px #c4001a, 0 0 22px 6px #ffcc33; }
+.altar img:nth-child(2) { transform: rotate(7deg); border-radius: 50%; border-style: double; border-width: 12px; position: relative; z-index: 2; }
+.altar img:nth-child(3) { width: 60%; max-width: 320px; transform: rotate(-2deg); border-color: #0b7a3b; margin-top: 14px; }
+#musica h2, .rojo h2 { text-align: center; text-shadow: 2px 2px 0 #ffd700, 4px 4px 0 #0b7a3b; }
+#musica { text-align: center; }
+.rojo { border: 10px ridge #ffd700; }
+
+/* menos espacios en blanco */
+h2, h3 { margin: 8px 0; }
+p { margin: 8px 0; }
+.seccion, #viaje.seccion { padding: 6px 12px; }
+.rojo { padding: 14px 12px; }
+.tarjeta { padding: 12px 16px; }
+.tarjetas { gap: 10px; }
+.cadena { height: 76px; margin: -14px 0; }
+.santa { margin: -10px auto; }
+.altar { margin: 0 -6px; }
+#info:empty { display: none; }
+@media (min-width: 700px) { .seccion, #viaje.seccion { padding: 10px 6%; } }
+</style>
+</head>
+<body>
+<input type="checkbox" id="entrar">
+<label class="inicio" for="entrar"><img src="fondo.jpg" alt="Imagen navideña"><span>Entrar</span></label>
+
+<div class="pagina">
+  <nav class="menu"><a href="#video">Video</a><a href="#ruta">Ruta</a><a href="#musica">Música</a><a href="#viaje">Viaje</a><a href="#contacto">Contacto</a></nav>
+  <img class="arbol" src="https://i.pinimg.com/originals/5b/5c/a0/5b5ca0d46656dbf987186f2b2a1dc0ed.gif" alt="">
+
+  <!-- Video en bucle, siempre al inicio -->
+  <section class="escena vid" id="video"><video src="video.mp4" autoplay muted loop playsinline></video></section>
+  <div class="cadena" aria-hidden="true"></div>
+
+  <!-- Encabezado -->
+  <div class="marquee"><p>te esperamos ****... • .... **** Escríbenos si necesitas algo ****... • ....*** ahi estan nuestros contactos *** ... • .....**** te esperamos ****... • .... **** Escríbenos si necesitas algo ****... • ....*** ahi estan nuestros contactos *** ... • .....**** te esperamos ****... • .... **** Escríbenos si necesitas algo ****... • ....*** ahi estan nuestros contactos *** ... • .....**** </p></div>
+  <img class="santa" src="https://gifgifs.com/animations/holidays/christmas/animated-glitter-santa-claus-graphic.gif" alt="Papá Noel">
+  <div class="cadena" aria-hidden="true"></div>
+
+  <!-- Animación de la ruta -->
+  <section class="seccion negro" id="ruta">
+    <h3>Nuestro viaje</h3>
+    <p id="info">Preparando el viaje…</p>
+    <div class="lienzo"><canvas id="ascii" width="1200" height="720"></canvas></div>
+  </section>
+  <div class="cadena" aria-hidden="true"></div>
+
+  <!-- Música -->
+  <section class="seccion" id="musica">
+    <div class="altar"><img src="https://media.tenor.com/2hojALJLbIsAAAAM/menino-jesus-baby-jesus.gif" alt="Decoración navideña" onerror="this.remove()"><img src="https://i.pinimg.com/originals/77/2c/d1/772cd1164e24c7035b0508795f219ed2.gif" alt="Decoración navideña" onerror="this.remove()"></div>
+    <h2>Una ruta navideña</h2>
+    <p>Salimos de Duitama y recorremos Santa Rosa, Tobasía, Floresta, Busbanzá, Corrales y Nobsa para vivir la temporada de luces en Boyacá. Ponle música al camino.</p>
+    <a class="bt" href="https://open.spotify.com/search/villancicos" target="_blank" rel="noopener">Villancicos</a> <a class="bt" href="https://open.spotify.com/search/parranda%20navide%C3%B1a" target="_blank" rel="noopener">Parranda navideña</a> <a class="bt" href="https://open.spotify.com/search/navidad%20colombiana" target="_blank" rel="noopener">Música para el camino</a>
+    <div class="altar"><img src="https://media.tenor.com/OZrIGMM6McMAAAAM/feliz-navidad-nacimiento-jesus-bendiciones.gif" alt="Decoración navideña" onerror="this.remove()"><img src="https://media.tenor.com/mW1jcTyiQkQAAAAM/nino-dios-jesus.gif" alt="Decoración navideña" onerror="this.remove()"><img src="https://i.pinimg.com/originals/48/21/12/4821121a3be778c8d83d6ac3964bf638.gif" alt="Decoración navideña" onerror="this.remove()"></div>
+  </section>
+  <div class="cadena" aria-hidden="true"></div>
+
+  <!-- Viaje -->
+  <section class="seccion" id="viaje">
+    <div class="rojo">
+      
+      <h2>Viaje</h2>
+      <h3>¿Cómo puedo llegar?</h3>
+      <p>Desde Bogotá puedes viajar al <b>TERMINAL DEL NORTE</b> (Autopista Norte # 191-30).
+        <a href="https://www.google.com/maps/search/?api=1&query=Terminal+Satelite+del+Norte+Bogota" target="_blank" rel="noopener">Ver en Google Maps</a></p>
+      <p>Allá puedes ir a una de las casillas. Les recomendamos la de <b>LIBERTADORES</b>: pidan un <b>SÚPER DIRECTO</b> a Duitama, porque si no, les tocará uno que pasa por Tunja y es más demorado.</p>
+      <h3>También puedes planearlo desde redBus o Pinbus</h3>
+      <p><b>Fecha del viaje: 19 de diciembre de 2026.</b></p>
+      <div class="tarjetas">
+        <div class="tarjeta"><h3>redBus</h3><p>Ruta Bogotá → Duitama. Escoge allá la fecha y el horario.</p><a class="bt" href="https://www.redbus.co/en/bus-tickets/bogota-to-duitama" target="_blank" rel="noopener">Ver pasajes en redBus</a></div>
+        <div class="tarjeta"><h3>Pinbus</h3><p>Escribe origen Bogotá, destino Duitama y la fecha.</p><a class="bt" href="https://pinbus.com" target="_blank" rel="noopener">Buscar en Pinbus</a></div>
+      </div>
+      <h3>También pueden ir entre varios en un carro</h3>
+      <p>O si no, usar estos links de WhatsApp que los conectan con otras personas. Grupo creado para que conductores y pasajeros en autos particulares de la ruta Bogotá - Tunja - Paipa - Duitama - Sogamoso - Yopal y otros, acuerden cupos para viajes compartidos.</p>
+      <a class="bt" href="https://chat.whatsapp.com/ERGBeUNQM4M5AnuqcAbo0I" target="_blank" rel="noopener">Ruta 55 · Grupo 1</a> <a class="bt" href="https://chat.whatsapp.com/FKhhdh4RogZDs9b9HsXyC0" target="_blank" rel="noopener">Ruta 55 · Grupo 2</a> <a class="bt" href="https://chat.whatsapp.com/BZR8vgpyWuIKhYbr0EbNCb" target="_blank" rel="noopener">Ruta 55 · Grupo 3</a> <a class="bt" href="https://chat.whatsapp.com/GMkD1hXznopFCpCMctH35a?s=cl&amp;p=a&amp;mlu=4&amp;ilr=4" target="_blank" rel="noopener">Ruta 55 · Grupo 4</a>
+      
+    </div>
+  </section>
+  <div class="cadena" aria-hidden="true"></div>
+
+  <!-- Contacto -->
+  <section class="seccion" id="contacto">
+    <h2>Contacto</h2>
+    <div class="tarjetas">
+      <div class="tarjeta"><h3>Escríbenos</h3><p>Santiago Jurado: 3143508946 <br>Esteban Uscategui: 3177721199</p></div>
+      <div class="tarjeta"><h3>Planea tu hospedaje</h3><p>Casa en Duitama, 19 de diciembre.</p><a class="bt" href="https://www.airbnb.com.co/s/Duitama--Boyac%C3%A1/homes?checkin=2026-12-19&amp;checkout=2026-12-20&amp;room_types%5B%5D=Entire%20home%2Fapt" target="_blank" rel="noopener">Ver casas en Airbnb</a></div>
+    </div>
+  </section>
+  <div class="cadena" aria-hidden="true"></div>
+  <img class="santa" src="https://gifgifs.com/animations/holidays/christmas/animated-glitter-santa-claus-graphic.gif" alt="Papá Noel">
+</div>
+
+<!-- Animación ASCII -->
+<script>
+  const pueblos = [
+    ['Duitama', 5.8254, -73.0185], ['Santa Rosa', 5.8745, -72.9823], ['Tobasía', 5.8566, -72.9444],
+    ['Floresta', 5.8599, -72.9188], ['Busbanzá', 5.8307, -72.8838], ['Corrales', 5.8298, -72.8440],
+    ['Nobsa', 5.7705, -72.9397]
+  ];
+
+  // ---------- 2. Fiesta en ASCII sobre el camino real ----------
+  const canvas = document.getElementById('ascii');
+  const ctx = canvas.getContext('2d');
+  const colores = ['#ff5555', '#4dea8a', '#ffd04a', '#50baff', '#e56bff'];
+  const azar = (a, b) => a + Math.random() * (b - a);
+  const elegir = l => l[Math.floor(Math.random() * l.length)];
+  let camino, paradas, sitios, i, estado, reloj, avance, gente, fuegos = [], luz;
+
+  // ruta: lista de [lat, lon] que pasa por los pueblos y regresa a Duitama
+  function preparar(ruta) {
+    const lat = ruta.map(p => p[0]), lon = ruta.map(p => p[1]);
+    const x0 = Math.min(...lon), y1 = Math.max(...lat);
+    const k = Math.min(1000 / (Math.max(...lon) - x0), 520 / (y1 - Math.min(...lat)));
+    const ancho = (Math.max(...lon) - x0) * k, alto = (y1 - Math.min(...lat)) * k;
+    const xy = (la, lo) => [(1200 - ancho) / 2 + (lo - x0) * k, (720 - alto) / 2 + (y1 - la) * k];
+    camino = ruta.map(p => xy(p[0], p[1]));
+    sitios = pueblos.map(p => xy(p[1], p[2]));
+    let desde = 0;
+    paradas = sitios.map(([x, y]) => {
+      let mejor = desde, d = Infinity;
+      for (let n = desde; n < camino.length; n++) {
+        const e = Math.hypot(camino[n][0] - x, camino[n][1] - y);
+        if (e < d - 0.5) { d = e; mejor = n; }
+      }
+      return desde = mejor;
+    });
+    paradas.push(camino.length - 1);
+    reiniciar();
+    requestAnimationFrame(dibujar);
+  }
+
+  let aldeas, guirnaldas;
+  function reiniciar() {
+    // casas repartidas de forma irregular alrededor de la plaza
+    aldeas = sitios.map(([x, y]) => {
+      const casas = [], giro = azar(-0.6, 0.6);
+      for (let n = 0; n < 300 && casas.length < 26; n++) {
+        const u = azar(-62, 62), v = azar(-30, 34);
+        const cx = x + u * Math.cos(giro) - v * Math.sin(giro), cy = y + u * Math.sin(giro) * 0.6 + v * Math.cos(giro);
+        if ((Math.abs(cx - x) < 18 && Math.abs(cy - y + 12) < 22) || casas.some(c => Math.abs(c.x - cx) < 14 && Math.abs(c.y - cy) < 10)) continue;
+        casas.push({ x: cx, y: cy, forma: elegir(['⌂', '⌂', '∩', '[^]', 'n']), lista: false });
+      }
+      return casas;
+    });
+    guirnaldas = aldeas.map((casas, k) => {
+      const [x, y] = sitios[k], focos = [];
+      casas.forEach((c, m) => {
+        const cerca = casas.slice(m + 1).concat({ x, y: y - 16 })
+          .sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0];
+        for (let u = 0; u <= 1; u += 0.2) {
+          focos.push({ x: c.x + (cerca.x - c.x) * u, y: c.y - 6 + (cerca.y - c.y) * u + Math.sin(u * Math.PI) * 4,
+                       color: colores[focos.length % 5], fase: azar(0, 6.28) });
+        }
+      });
+      return focos;
+    });
+    luz = sitios.map(() => 0); i = 0; bajar();
+  }
+
+  function bajar() {
+    estado = 'fiesta'; reloj = 0;
+    const [x, y] = camino[paradas[i]];
+    gente = Array.from({ length: 45 }, (_, n) => ({
+      x, y, casaX: x, casaY: y, desdeX: x, desdeY: y, aX: x, aY: y,
+      salto: 1, dura: 0.4, espera: n * 0.05 + azar(0, 0.6), fuera: false, dentro: false,
+      caido: 0, ayuda: null
+    }));
+  }
+
+  function mover(p, dt, volver) {
+    const ebrio = i >= 3;                       // desde Floresta: lentos y erráticos
+    if (p.dentro) return;
+    if (p.caido > 0) {                          // espera a que alguien lo levante
+      const a = p.ayuda;
+      if (a && Math.hypot(a.x - p.x, a.y - p.y) < 8) p.caido -= dt;
+      if (p.caido <= 0 && a) { a.socorre = null; p.ayuda = null; }
+      return;
+    }
+    if (p.salto < 1) {                          // en el aire
+      p.salto = Math.min(1, p.salto + dt / p.dura);
+      p.x = p.desdeX + (p.aX - p.desdeX) * p.salto;
+      p.y = p.desdeY + (p.aY - p.desdeY) * p.salto;
+      if (p.salto === 1 && ebrio && !p.socorre && Math.random() < 0.035) {
+        const amigo = gente.find(g => g !== p && !g.dentro && !g.caido && !g.socorre);
+        if (amigo) { p.caido = 1.2; p.ayuda = amigo; amigo.socorre = p; }
+      }
+      return;
+    }
+    if ((p.espera -= dt) > 0) return;
+    const lejos = Math.hypot(p.casaX - p.x, p.casaY - p.y);
+    if (volver && !p.socorre && lejos < 5) { p.dentro = true; return; }
+    let tx = p.casaX + azar(-70, 70), ty = p.casaY + azar(-45, 45);
+    if (volver) { tx = p.casaX; ty = p.casaY; }
+    if (p.socorre) { tx = p.socorre.x; ty = p.socorre.y; }
+    const d = Math.hypot(tx - p.x, ty - p.y) || 1, paso = Math.min(d, azar(5, ebrio ? 12 : 24));
+    const desvio = ebrio && d > 8 ? 8 : 0;
+    p.desdeX = p.x; p.desdeY = p.y;
+    p.aX = p.x + (tx - p.x) / d * paso + azar(-desvio, desvio);
+    p.aY = p.y + (ty - p.y) / d * paso + azar(-desvio, desvio);
+    p.salto = 0;
+    p.dura = azar(0.18, 0.4) * (ebrio ? 2 : 1);
+    p.espera = azar(0, ebrio ? 0.6 : 0.25);
+    p.fuera = true;
+  }
+
+  function cohete(x, y) {
+    const color = elegir(colores), letra = elegir(['*', '+', '.', 'o', "'", 'x']);
+    const cx = x + azar(-70, 70), cy = y - azar(30, 100);
+    for (let n = 0; n < 26; n++) {
+      const a = azar(0, 6.28), v = azar(15, 65);
+      fuegos.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: azar(0.6, 1.4), color, letra });
+    }
+  }
+
+  let antes = 0;
+  function dibujar(ms) {
+    const dt = Math.min(0.05, (ms - antes) / 1000); antes = ms; reloj += dt;
+    ctx.fillStyle = '#050508';
+    ctx.fillRect(0, 0, 1200, 720);
+    ctx.textAlign = 'center';
+    ctx.font = '10px "Courier New", monospace';
+
+    // camino apenas sugerido, como un sendero de tierra
+    ctx.fillStyle = '#4a4036';
+    camino.forEach(([x, y], n) => { if (n % (n > paradas[6] ? 7 : 4) === 0) ctx.fillText('.', x, y); });
+
+    // posición del bus medida en paradas (0 = Duitama, 7 = regreso)
+    const tramo = estado === 'viaje' ? Math.min(1, avance / (paradas[i + 1] - paradas[i])) : 0;
+    const posicion = i + tramo;
+    const niveles = [1, 0.6, 0.18, 0];            // aquí, a una, a dos y a tres paradas
+    const intensidad = k => {
+      if (estado === 'fin') return 0;
+      const d = Math.min(3, Math.abs(posicion - k)), n = Math.floor(d);
+      const base = niveles[n] + ((niveles[n + 1] || 0) - niveles[n]) * (d - n);
+      return i === 6 ? base * (1 - tramo) : base;  // de regreso todo se apaga
+    };
+
+    // pueblos: cada casa enciende cuando alguien pasa cerca
+    aldeas.forEach((aldea, k) => {
+      const [x, y] = sitios[k], brillo = intensidad(k) * luz[k];
+      const iglesia = ['+', '/^\\', '|∩|'];
+      aldea.forEach(c => {
+        if (!c.lista && k === i && estado === 'fiesta' && gente.some(p => p.fuera && !p.dentro && Math.hypot(p.x - c.x, p.y - c.y) < 16)) c.lista = true;
+        ctx.fillStyle = '#26262c';
+        ctx.fillText(c.forma, c.x, c.y);
+      });
+      ctx.fillStyle = '#3a3a42';
+      iglesia.forEach((t, n) => ctx.fillText(t, x, y - 24 + n * 9));
+
+      ctx.globalAlpha = brillo;
+      aldea.forEach((c, m) => {
+        if (!c.lista) return;
+        ctx.fillStyle = '#b9a58c'; ctx.fillText(c.forma, c.x, c.y);
+        ctx.fillStyle = '#ffc861'; ctx.fillText('▪', c.x, c.y - (m % 3));
+      });
+      ctx.fillStyle = '#fff';
+      iglesia.forEach((t, n) => ctx.fillText(t, x, y - 24 + n * 9));
+      guirnaldas[k].forEach(f => {
+        ctx.globalAlpha = brillo * (0.55 + 0.45 * Math.sin(ms / 300 + f.fase));
+        ctx.fillStyle = f.color;
+        ctx.fillText('•', f.x, f.y);
+      });
+      ctx.globalAlpha = brillo;
+      ctx.fillStyle = '#fff';
+      ctx.fillText(pueblos[k][0].toUpperCase(), x, y + 62);
+      ctx.globalAlpha = 1 - brillo;
+      ctx.fillStyle = '#555';
+      if (brillo < 0.05) ctx.fillText('? ? ?', x, y + 62);
+      ctx.globalAlpha = 1;
+    });
+
+    let bus = camino[paradas[i]];
+    if (estado === 'viaje') {
+      const a = paradas[i], b = paradas[i + 1];
+      avance += dt * (b - a) / (i >= 3 ? 4 : 2.5);
+      const n = Math.min(b, Math.floor(a + avance));
+      bus = camino[n];
+      if (n >= b) {
+        i++;
+        if (i === 7) { estado = 'fin'; reloj = 0; } else bajar();
+      }
+    } else if (estado === 'fin') {
+      bus = camino[camino.length - 1];
+      if (reloj > 4) reiniciar();
+    } else {
+      const volver = reloj > (i >= 3 ? 8 : 6);
+      gente.forEach(p => mover(p, dt, volver));
+      if (gente.some(p => p.fuera)) luz[i] = Math.min(1, luz[i] + dt / 2);
+      if (!volver && Math.random() < dt * 1.6) cohete(...bus);
+      if (gente.every(p => p.dentro)) { estado = 'viaje'; avance = 0; }
+      ctx.fillStyle = '#fff';
+      gente.forEach(p => {
+        if (p.dentro || !p.fuera) return;
+        const alto = p.caido ? 0 : Math.sin(p.salto * Math.PI) * 7;   // salto de pulga
+        ctx.fillText(p.caido ? '_o' : p.socorre ? 'λ' : '•', p.x, p.y - alto);
+      });
+    }
+
+    fuegos = fuegos.filter(f => (f.vida -= dt) > 0);
+    fuegos.forEach(f => {
+      f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 30 * dt;
+      ctx.globalAlpha = Math.min(1, f.vida); ctx.fillStyle = f.color; ctx.fillText(f.letra, f.x, f.y);
+    });
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#fff';
+    ctx.fillText('[▪▪▪]', bus[0], bus[1]);
+    ctx.fillText('o o', bus[0], bus[1] + 6);
+    const caja = canvas.parentElement;   // en celular, la vista sigue al bus
+    if (caja) caja.scrollLeft = bus[0] / 1200 * canvas.clientWidth - caja.clientWidth / 2;
+    requestAnimationFrame(dibujar);
+  }
+
+  // camino por carretera; si el servicio falla, líneas rectas
+  const vueltaCompleta = [...pueblos, pueblos[0]];
+  const info = document.getElementById('info');
+  fetch('https://router.project-osrm.org/route/v1/driving/' + vueltaCompleta.map(p => p[2] + ',' + p[1]).join(';') + '?overview=full&geometries=geojson')
+    .then(r => r.json())
+    .then(d => d.routes[0].geometry.coordinates.map(c => [c[1], c[0]]))
+    .then(r => [r, ''])
+    .catch(() => {
+      const r = [];
+      vueltaCompleta.slice(1).forEach((p, n) => {
+        const q = vueltaCompleta[n];
+        for (let u = 0; u < 100; u++) r.push([q[1] + (p[1] - q[1]) * u / 100, q[2] + (p[2] - q[2]) * u / 100]);
+      });
+      r.push([pueblos[0][1], pueblos[0][2]]);
+      return [r, 'Los pueblos se encienden a medida que llegamos.'];
+    })
+    .then(([r, texto]) => { info.textContent = texto; preparar(r); });
+</script>
+
+<!-- Decoración: cada adorno tiene su puesto -->
+<script>
+const G = {'bolas': 'https://navidad.es/wp-content/uploads/2019/12/bolas-de-navidad-gifs-animados-28.gif', 'deco2': 'https://i.pinimg.com/originals/7c/b9/2a/7cb92a5486699327b5ca6ef6015608fc.gif', 'luz1': 'https://i.pinimg.com/originals/bd/7f/ce/bd7fce6d5fa8013333b1777ada8485c9.gif', 'luz2': 'https://static.vecteezy.com/system/resources/thumbnails/069/845/735/small/christmas-lights-with-star-and-gift-shapes-isolated-on-transparent-background-png.png', ', 'deco1': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT5uZ_8w7-YjWMBrTo7R06Ee-A0yL1-un0_p4zD1kkYMA&s=10', 'f1': 'https://giffun.ru/img/in/2022/07/debb52_115e7592f5424.gif', 'f2': 'https://t1.daumcdn.net/cfile/blog/99DA843C5E40D0152A', 'f3': 'https://t1.daumcdn.net/cfile/blog/992F663C5E40D01026', 'f4': 'https://t1.daumcdn.net/cfile/blog/996DFF475E40D28E34'};
+
+// [dónde, qué, ancho, posición]
+const puestos = [
+  ['#video', 'bolas', 70, 'top:-8px;left:-10px'], ['#video', 'deco2', 75, 'top:-6px;right:-8px'],
+  ['#video', 'regalo', 80, 'bottom:-22px;left:8px'], ['#video', 'deco1', 65, 'bottom:-20px;right:30%'],
+  ['#ruta h2', 'bolas', 46, 'top:-22px;left:-6px'], ['#ruta', 'deco2', 70, 'bottom:-10px;left:-12px'],
+  ['#ruta', 'regalo', 60, 'top:40%;right:-18px'],
+  ['#contacto .tarjeta', 'regalo', 48, 'top:-22px;right:-8px'],
+  ['#contacto h2', 'deco2', 44, 'top:-22px;left:-10px'], ['#contacto', 'bolas', 72, 'top:0;right:-10px'],
+  ['#contacto', 'deco1', 70, 'bottom:-8px;left:-10px']
+];
+
+function pegar(padre, clave, ancho, posicion, clase) {
+  const img = new Image();
+  img.src = G[clave]; img.alt = ''; img.className = clase;
+  const escala = clase === 'pegado' ? 1.6 : 1;   // súbelo para adornos más grandes
+  img.style.cssText = posicion + ';width:' + ancho * escala + 'px';
+  img.onerror = () => img.remove();
+  padre.appendChild(img);
+}
+
+puestos.forEach(([donde, clave, ancho, posicion], n) => {
+  document.querySelectorAll(donde).forEach(padre => {
+    if (padre.tagName === 'H2') { padre.style.position = 'relative'; padre.style.width = 'fit-content'; padre.style.marginInline = 'auto'; }
+    pegar(padre, clave, ancho, posicion + ';transform:rotate(' + ((n * 37) % 41 - 20) + 'deg)', 'pegado');
+  });
+});
+
+// fuegos artificiales: sitios al azar sobre las zonas oscuras y rojas
+document.querySelectorAll('#video, #ruta').forEach(zona => {
+  for (let n = 0; n < 5; n++) {
+    pegar(zona, 'f' + (1 + Math.floor(Math.random() * 4)), 70 + Math.random() * 80,
+      'left:' + Math.random() * 75 + '%;top:' + Math.random() * 80 + '%', 'pegado fuego');
+  }
+});
+
+// cadenas: los dos tipos de luces, grandes e intercalados sin orden
+document.querySelectorAll('.cadena').forEach(cadena => {
+  const piezas = Math.ceil(window.innerWidth / 110) + 3;
+  for (let n = 0; n < piezas; n++) {
+    const tipo = Math.random() < 0.5 ? 'luz1' : 'luz2';
+    const giro = Math.random() * 24 - 12, baja = Math.random() * 30 - 15;
+    pegar(cadena, tipo, 140 + Math.random() * 110, 'transform:translateY(' + baja + 'px) rotate(' + giro + 'deg)', '');
+  }
+});
+
+// al entrar, el video empieza desde el principio
+document.getElementById('entrar').onchange = () => {
+  const v = document.querySelector('.vid video');
+  window.scrollTo(0, 0); v.currentTime = 0; v.play().catch(() => {});
+};
+</script>
+
+<!-- El video y la imagen van en la misma carpeta que esta página -->
+<script>document.querySelector('.vid video').play().catch(() => {});</script>
+</body>
+</html>
